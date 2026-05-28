@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POX Production esitleb</title>
+<style>
+:root{--gold:#ffd78a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:radial-gradient(circle at 18% 10%,rgba(255,215,138,.26),transparent 28%),
+             radial-gradient(circle at 84% 18%,rgba(255,79,146,.30),transparent 30%),
+             linear-gradient(145deg,#020104,#210614 48%,#060207);
+  color:white;overflow:auto;
+}
+.stage{min-height:100vh;display:grid;place-items:center;padding:14px}
+.app{
+  width:min(440px,96vw);min-height:min(850px,96vh);position:relative;
+  border-radius:34px;overflow:hidden;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.22);box-shadow:0 30px 100px rgba(0,0,0,.68);
+  backdrop-filter:blur(20px)
+}
+.screen{display:none;min-height:min(850px,96vh);padding:28px 24px 72px;align-content:center;animation:enter .45s both}
+.screen.active{display:grid}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.curtain{background:linear-gradient(90deg,rgba(0,0,0,.20),transparent,rgba(0,0,0,.22)),repeating-linear-gradient(90deg,#3a061c 0 18px,#4e0a27 18px 36px)}
+.kicker{display:inline-flex;width:max-content;max-width:100%;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:12px;margin-bottom:18px}
+h1{margin:0 0 15px;font-size:clamp(31px,8vw,40px);line-height:1.02;letter-spacing:-1px}
+p{margin:0 0 22px;font-size:17px;line-height:1.45;color:rgba(255,255,255,.88)}
+button{border:0;cursor:pointer;border-radius:999px;padding:16px 18px;font-size:16px;font-weight:950}
+.primary{background:linear-gradient(135deg,#fff,var(--gold));color:#35101f;box-shadow:0 16px 34px rgba(0,0,0,.28)}
+.secondary{background:rgba(255,255,255,.13);color:white;border:1px solid rgba(255,255,255,.24)}
+.danger{background:rgba(255,255,255,.08);color:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.18)}
+.buttons{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.buttons button{flex:1 1 130px}
+.magic-input{width:100%;border:0;border-bottom:2px solid rgba(255,255,255,.7);background:transparent;color:white;font-size:30px;font-weight:850;outline:none;padding:10px 0}
+.magic-input::placeholder{color:rgba(255,255,255,.42)}
+.pick{width:100%;text-align:left;margin:0 0 11px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);color:white;border-radius:22px;padding:16px;font-size:17px}
+.pick.selected{background:rgba(255,255,255,.95);color:#35101f}
+.datebox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=date],input[type=time],textarea{width:100%;border:0;border-radius:22px;padding:16px;font-size:18px;outline:none;background:rgba(255,255,255,.95);color:#35101f}
+textarea{min-height:112px;resize:vertical}
+.compliment{position:fixed;left:50%;top:18px;width:min(390px,90vw);padding:13px 15px;border-radius:20px;background:rgba(255,255,255,.96);color:#35101f;font-weight:850;text-align:center;transform:translate(-50%,-130%);opacity:0;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.compliment.show{animation:compliment 1.7s ease both}
+@keyframes compliment{0%{transform:translate(-50%,-130%);opacity:0}14%,78%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-130%);opacity:0}}
+.ticket{background:linear-gradient(135deg,#fffaf1,#ffe6f0);color:#35101f;border-radius:30px;padding:22px;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.32)}
+.ticket h2{margin:0 0 12px;font-size:26px}.ticket p{margin:0;color:#35101f;font-size:16px}
+.line{border-top:1px dashed rgba(53,16,31,.35);margin:17px 0}
+.count{font-size:115px;font-weight:950;text-align:center;text-shadow:0 8px 35px rgba(0,0,0,.7)}
+.warning{border-radius:24px;padding:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);margin-top:8px}
+.small{font-size:13px;opacity:.72;line-height:1.35;margin-top:14px}
+.credits{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:12px 16px;text-align:center;background:rgba(0,0,0,.34);
+  color:rgba(255,255,255,.72);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+}
+.equalizer{display:flex;gap:5px;height:34px;align-items:flex-end;margin:18px 0 6px}
+.equalizer span{width:7px;background:#ff4f92;border-radius:20px;animation:bars .8s infinite ease-in-out}
+.equalizer span:nth-child(2){animation-delay:.1s}.equalizer span:nth-child(3){animation-delay:.2s}.equalizer span:nth-child(4){animation-delay:.3s}.equalizer span:nth-child(5){animation-delay:.4s}
+@keyframes bars{0%,100%{height:8px}50%{height:34px}}
+@media(max-height:720px){.stage{display:block;padding:10px}.app{min-height:auto}.screen{min-height:auto;padding:24px 20px 64px;align-content:start}h1{font-size:30px}p{font-size:16px}.pick{padding:13px 14px}button{padding:14px 15px}}
+</style>
+</head>
+<body>
+<div class="compliment" id="compliment">Hea valik.</div>
+<div class="stage"><main class="app">
+
+<section class="screen curtain active" id="s0">
+<div>
+<div class="kicker">POX PRODUCTION ESITLEB</div>
+<h1>Täna esilinastub üks küsimus.</h1>
+<p>Ei mingit tavalist “tere”. See on väike filmilik vahesait, mis küsib ühe väga lihtsa asja.</p>
+<div class="equalizer"><span></span><span></span><span></span><span></span><span></span></div>
+<div class="buttons"><button class="primary" onclick="startIntro()">Ava esilinastus 🎬</button></div>
+</div>
+</section>
+
+<section class="screen curtain" id="count"><div class="count" id="countNum">3</div></section>
+
+<section class="screen" id="s1">
+<div><div class="kicker">CASTING</div><h1>Kes on selle loo peaosaline?</h1><p>Kirjuta nimi. Jah, see on ametlikult juba romantiline bürokraatia.</p><input class="magic-input" id="name" placeholder="nimi siia"><div class="buttons"><button class="primary" onclick="stepName()">Jätka võtteplatsile ✨</button></div></div>
+</section>
+
+<section class="screen" id="s2">
+<div><div class="kicker">THE QUESTION</div><h1 id="questionTitle">Kas läheks kohtama?</h1><p>Valikus on ainult üks mõistlik vastus, aga demokraatia huvides on kaks nuppu.</p><div class="buttons"><button class="primary" onclick="sayYes()">Jah, muidugi 💌</button><button class="danger" onclick="sayNo()">Ei, aga see oli väga hästi toodetud</button></div><p class="small" id="noText"></p></div>
+</section>
+
+<section class="screen" id="s3">
+<div><div class="kicker">GENRE SELECTION</div><h1>Valime kohtingu žanri.</h1><p>Vali hoolega. Laual on mitu varianti, aga üks on kahtlaselt tugev favoriit.</p>
+<button class="pick" onclick="selectMood(this,'kohv ja hea jutt')">☕ Indie-romantika: kohv ja hea jutt</button>
+<button class="pick" onclick="selectMood(this,'õhtusöök')">🍷 Klassika: õhtusöök</button>
+<button class="pick" onclick="selectMood(this,'jalutuskäik')">🌙 Aeglane kaader: jalutuskäik</button>
+<button class="pick" onclick="selectMood(this,'üks kiire kähkukas võttepaiga lähedal')">⚡ Üks kiire kähkukas võttepaiga lähedal</button>
+<button class="pick" onclick="selectMood(this,'üllata mind')">✨ Autorifilm: üllata mind</button>
+<div class="buttons"><button class="secondary" onclick="show(2)">Tagasi</button><button class="primary" onclick="stepMood()">Järgmine kaader</button></div></div>
+</section>
+
+<section class="screen" id="s3b">
+<div><div class="kicker">CREATIVE NOTE</div><h1>Oled ikka kindel?</h1><div class="warning"><p><b>Laual on ka muid paremaid variante.</b></p><p>Ma lihtsalt ütlen armsalt, et “üks kiire kähkukas võttepaiga lähedal” kõlab produktsiooni mõttes üllatavalt efektiivselt.</p></div><div class="buttons"><button class="secondary" onclick="show(3)">Vaatan veel variante</button><button class="primary" onclick="forceQuick()">Olgu, proovime kähkuka versiooni 😇</button></div></div>
+</section>
+
+<section class="screen" id="s3c">
+<div><div class="kicker">IMPORTANT CASTING QUESTION</div><h1>Kas võtad sõbranna ka kaasa?</h1><p>Lihtsalt küsin. Filminduses nimetatakse seda kõrvalosatäitja kaasamiseks.</p><div class="buttons"><button class="primary" onclick="friendAnswer('jah')">Jah, casting läheb suuremaks 😄</button><button class="secondary" onclick="friendAnswer('ei')">Ei, see on kahe peaosalise stseen</button></div></div>
+</section>
+
+<section class="screen" id="s4">
+<div><div class="kicker">SHOOTING SCHEDULE</div><h1>Millal stseen toimub?</h1><p>Vali kuupäev ja kell. Kui valid aja enne 19. juunit, käivitub väike moraalne dilemma.</p><div class="datebox"><input id="date" type="date"><input id="time" type="time"></div><div class="buttons"><button class="secondary" onclick="show(3)">Tagasi</button><button class="primary" onclick="stepDate()">Lukusta võttepäev</button></div></div>
+</section>
+
+<section class="screen" id="s5">
+<div><div class="kicker">PLOT TWIST</div><h1>Oled kindel?</h1><div class="warning"><p><b>Valitud kuupäev on enne 19. juunit.</b></p><p>Kas oled kindel, et romanss on tähtsam kui filmivõtted? Küsin sõbra eest. Ja natuke kalendri eest.</p></div><div class="buttons"><button class="secondary" onclick="show(4)">Muudan kuupäeva</button><button class="primary" onclick="confirmEarlyDate()">Romanss võidab 🎬❤️</button></div></div>
+</section>
+
+<section class="screen" id="s6">
+<div><div class="kicker">DIRECTOR'S NOTE</div><h1>Lisa režissööri märkus.</h1><p>Koht, eelistus, tuju või mõni täiesti põhjendamatult armas kommentaar.</p><textarea id="note" placeholder="nt rahulik koht, pigem õhtu, võtteplatsilt otse, kohv võiks olla hea..."></textarea><div class="buttons"><button class="secondary" onclick="show(4)">Tagasi</button><button class="primary" onclick="preview()">Vaata finaalkaadrit</button></div></div>
+</section>
+
+<section class="screen" id="s7">
+<div><div class="kicker">FINAL CUT</div><div class="ticket"><h2>Kohtingu esilinastuse pilet</h2><p id="ticketText"></p><div class="line"></div><p>Kui kõik sobib, saada see ära.</p></div><div class="buttons"><button class="secondary" onclick="show(6)">Muuda</button><button class="primary" onclick="sendMail()">Saada kutse 💌</button></div></div>
+</section>
+
+<section class="screen" id="s8">
+<div><div style="font-size:70px;margin-bottom:14px;">🎬</div><h1>Cut. Perfect.</h1><p>E-kiri avanes. Vajuta seal “Saada” ja kohtingu ettepanek on teel.</p><div class="buttons"><button class="primary" onclick="show(0)">Uus esilinastus</button></div></div>
+</section>
+
+<div class="credits">POX Production</div>
+</main></div>
+
+<script>
+const OWNER_EMAIL = "priit.poks@silikaattehnopark.ee";
+let person = "";
+let mood = "";
+let friend = "täpsustamata";
+let earlyConfirmed = false;
+let audioCtx, masterGain, riffTimer;
+
+const compliments = [
+  "See klik oli väga hea maitsega.",
+  "Täpselt selline valik, mis teeb stseeni paremaks.",
+  "Sul on üllatavalt hea režissööri vaist.",
+  "Väga stiilne. Väga sina.",
+  "Kui see oleks film, siis siin tuleks hea soundtrack."
+];
+
+function initAudio(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.045;
+  masterGain.connect(audioCtx.destination);
+
+  const notes = [82.41, 110, 123.47, 110, 82.41, 146.83, 123.47, 110];
+  let step = 0;
+
+  function playNote(freq, duration=0.18){
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.16, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function riff(){
+    playNote(notes[step % notes.length], 0.16);
+    if(step % 4 === 0) playNote(notes[step % notes.length] / 2, 0.22);
+    step++;
+  }
+
+  riff();
+  riffTimer = setInterval(riff, 220);
+}
+
+function hit(){
+  if(!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "square";
+  osc.frequency.setValueAtTime(196, now);
+  osc.frequency.exponentialRampToValueAtTime(98, now + 0.09);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.11, now + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(now);
+  osc.stop(now + 0.14);
+}
+
+function compliment(text){
+  hit();
+  const el=document.getElementById("compliment");
+  el.textContent=text || compliments[Math.floor(Math.random()*compliments.length)];
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+}
+function show(id){
+  compliment();
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("s"+id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function startIntro(){
+  initAudio();
+  compliment("Esilinastus algas. Väga hea publik.");
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("count").classList.add("active");
+  const nums=["3","2","1","🎬"]; let i=0;
+  document.getElementById("countNum").textContent=nums[i];
+  const timer=setInterval(()=>{i++;document.getElementById("countNum").textContent=nums[i];if(i===nums.length-1){clearInterval(timer);setTimeout(()=>show(1),750)}},780);
+}
+function stepName(){
+  person=document.getElementById("name").value.trim();
+  if(!person){alert("Peaosalisel peab nimi olema.");return;}
+  document.getElementById("questionTitle").textContent = person + ", kas läheks kohtama?";
+  show(2); compliment("Nimi sobib tiitritesse väga hästi.");
+}
+function sayYes(){compliment("Õige vastus. Produtsent kiidab.");show(3)}
+function sayNo(){
+  document.getElementById("noText").textContent="Arusaadav. Aga tehniliselt vajutasid sa ikkagi nuppu, nii et mingis mõttes osaled juba loos.";
+  compliment("Vähemalt produktsiooniväärtus sai hinnatud.");
+}
+function selectMood(btn,val){
+  mood=val;
+  document.querySelectorAll(".pick").forEach(b=>b.classList.remove("selected"));
+  btn.classList.add("selected");
+  compliment("Žanrivalik kinnitatud. Väga hea maitse.");
+}
+function stepMood(){
+  if(!mood){alert("Vali enne kohtingu žanr.");return;}
+  if(mood !== "üks kiire kähkukas võttepaiga lähedal"){show("3b"); return;}
+  show("3c");
+}
+function forceQuick(){
+  mood = "üks kiire kähkukas võttepaiga lähedal";
+  compliment("No vot. Nüüd on stsenaariumil tempo sees.");
+  show("3c");
+}
+function friendAnswer(answer){
+  friend = answer;
+  compliment(answer === "jah" ? "Kõrvalosatäitja kinnitatud. Julge produktsioon." : "Kammerlik stseen. Väga maitsekas.");
+  show(4);
+}
+function stepDate(){
+  const date=document.getElementById("date").value;
+  if(!date){alert("Vali kuupäev.");return;}
+  if(isBeforeJune19(date) && !earlyConfirmed){show(5);return;}
+  show(6);
+}
+function isBeforeJune19(dateStr){
+  const p=dateStr.split("-"); if(p.length!==3)return false;
+  const m=parseInt(p[1],10), d=parseInt(p[2],10);
+  return m<6 || (m===6 && d<19);
+}
+function confirmEarlyDate(){earlyConfirmed=true;compliment("Romanss võitis. Filmivõtted elavad üle.");show(6)}
+function data(){
+  return {
+    name:person, mood:mood || "täpsustamata", friend,
+    date:document.getElementById("date").value,
+    time:document.getElementById("time").value || "täpsustame jooksvalt",
+    note:document.getElementById("note").value.trim() || "-",
+    early:isBeforeJune19(document.getElementById("date").value) ? "jah, enne 19. juunit ja kinnitatud" : "ei"
+  };
+}
+function preview(){
+  const d=data();
+  document.getElementById("ticketText").innerHTML =
+    "<b>Peaosaline:</b> "+esc(d.name)+"<br>"+
+    "<b>Vastus:</b> jah, kohtingule<br>"+
+    "<b>Žanr:</b> "+esc(d.mood)+"<br>"+
+    "<b>Sõbranna kaasa:</b> "+esc(d.friend)+"<br>"+
+    "<b>Kuupäev:</b> "+esc(d.date)+"<br>"+
+    "<b>Kell:</b> "+esc(d.time)+"<br>"+
+    "<b>Enne 19. juunit:</b> "+esc(d.early)+"<br>"+
+    "<b>Režissööri märkus:</b> "+esc(d.note);
+  show(7);
+}
+function bodyText(){
+  const d=data();
+  return `Tere!
+
+Kohtingukutse vahesaidilt tuli vastus:
+
+Peaosaline: ${d.name}
+Vastus: jah, kohtingule
+Kohtingu žanr: ${d.mood}
+Sõbranna kaasa: ${d.friend}
+Kuupäev: ${d.date}
+Kellaaeg: ${d.time}
+Enne 19. juunit: ${d.early}
+Režissööri märkus: ${d.note}
+
+PS! See oli piisavalt filmilik, et sellele oleks olnud raske mitte vastata.`;
+}
+function sendMail(){
+  const d=data();
+  const subject=encodeURIComponent("Kohtingukutse vastus: " + d.name + " / " + d.date);
+  const body=encodeURIComponent(bodyText());
+  window.location.href=`mailto:${OWNER_EMAIL}?subject=${subject}&body=${body}`;
+  setTimeout(()=>show(8),650);
+}
+function esc(str){return String(str).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+</script>
+</body>
+</html>
